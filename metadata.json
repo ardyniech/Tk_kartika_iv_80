@@ -1,0 +1,6 @@
+{
+  "name": "TK Kartika IV-80 Malang",
+  "description": "Portal Pendaftaran dan Informasi TK Kartika IV-80 Yonif Mekanis 512/Qy Malang - Membentuk Generasi Cerdas, Disiplin, dan Berkarakter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

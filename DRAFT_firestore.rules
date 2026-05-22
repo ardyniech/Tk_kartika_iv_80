@@ -1,0 +1,105 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Defualt Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidRegistration(data) {
+      return data.studentName is string && data.studentName.size() <= 200 &&
+             data.parentName is string && data.parentName.size() <= 200 &&
+             data.parentPhone is string && data.parentPhone.size() <= 32 &&
+             data.program in ['TK-A', 'TK-B', 'Playgroup'] &&
+             data.status in ['pending', 'verified', 'paid', 'rejected'] &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidBlogPost(data) {
+      return data.title is string && data.title.size() <= 500 &&
+             data.content is string && data.content.size() <= 50000;
+    }
+
+    // --- Collection Rules ---
+
+    // Admins Collection (Managed externally or via bootstrap)
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if false; // System/Manual managed
+    }
+
+    // Registrations
+    match /registrations/{regId} {
+      allow get: if isAdmin() || isOwner(existing().userId);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      
+      allow create: if isSignedIn() && isEmailVerified() && 
+                    isValidRegistration(incoming()) && 
+                    incoming().status == 'pending' &&
+                    incoming().createdAt == request.time;
+                    
+      allow update: if isAdmin() || (
+        isOwner(existing().userId) && 
+        isValidRegistration(incoming()) && 
+        incoming().status == existing().status && // Parents can't change status
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['studentName', 'birthDate', 'parentName', 'parentPhone', 'parentEmail', 'address', 'program', 'updatedAt'])
+      );
+      
+      allow delete: if isAdmin();
+    }
+
+    // Public Collections: Blog, Teachers, Gallery
+    match /blog/{postId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /teachers/{teacherId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /gallery/{imageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Activity Logs
+    match /logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid && incoming().timestamp == request.time;
+    }
+  }
+}

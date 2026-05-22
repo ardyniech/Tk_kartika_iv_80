@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-natural-bg: #fdfcf0;
+  --color-natural-text: #3d405b;
+  --color-natural-gray: #6d7278;
+  --color-natural-teal: #4da1a9;
+  --color-natural-coral: #f07167;
+  --color-natural-peach: #fed9b7;
+  --color-natural-yellow: #fefae0;
+  --color-natural-border: #e9e4d4;
+  
+  --font-serif: "Playfair Display", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+}

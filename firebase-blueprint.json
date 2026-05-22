@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "Registration": {
+      "title": "Registration",
+      "description": "Information about a student's enrollment registration.",
+      "type": "object",
+      "properties": {
+        "studentName": { "type": "string", "description": "Full name of the student" },
+        "birthDate": { "type": "string", "format": "date", "description": "Birth date of the student" },
+        "parentName": { "type": "string", "description": "Name of the parent/guardian" },
+        "parentPhone": { "type": "string", "description": "WhatsApp/Phone number of the parent" },
+        "parentEmail": { "type": "string", "format": "email", "description": "Email of the parent" },
+        "address": { "type": "string", "description": "Home address" },
+        "program": { "type": "string", "enum": ["TK-A", "TK-B", "Playgroup"], "description": "Educational program" },
+        "status": { "type": "string", "enum": ["pending", "verified", "paid", "rejected"], "description": "Current status of registration" },
+        "registrationFeeStatus": { "type": "string", "enum": ["unpaid", "paid"], "description": "Payment status of fee" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp when registration was created" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp when registration was last updated" },
+        "userId": { "type": "string", "description": "ID of the user who submitted (parent)" }
+      },
+      "required": ["studentName", "birthDate", "parentName", "parentPhone", "program", "status"]
+    },
+    "BlogPost": {
+      "title": "Blog Post",
+      "description": "An article about school activities or news.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Article title" },
+        "content": { "type": "string", "description": "Article content in markdown" },
+        "author": { "type": "string", "description": "Author name" },
+        "imageUrl": { "type": "string", "description": "Header image URL" },
+        "category": { "type": "string", "description": "Post category" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "published": { "type": "boolean" }
+      },
+      "required": ["title", "content", "createdAt"]
+    },
+    "Teacher": {
+      "title": "Teacher Profile",
+      "description": "Information about a teacher at the school.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "bio": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "order": { "type": "number" }
+      }
+    },
+    "GalleryImage": {
+      "title": "Gallery Image",
+      "description": "A photo for the school gallery.",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string" },
+        "caption": { "type": "string" },
+        "album": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "System access and change logs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "target": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": "Registration",
+      "description": "Students' enrollment records"
+    },
+    "/blog/{postId}": {
+      "schema": "BlogPost",
+      "description": "School news items"
+    },
+    "/teachers/{teacherId}": {
+      "schema": "Teacher",
+      "description": "Teacher directory"
+    },
+    "/gallery/{imageId}": {
+      "schema": "GalleryImage",
+      "description": "School photo gallery"
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string" },
+          "role": { "type": "string" }
+        }
+      },
+      "description": "Administrator accounts"
+    },
+    "/logs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Security audit logs"
+    }
+  }
+}
